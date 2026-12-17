@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { background: #1c1c1e; color: #fff; font-family: sans-serif; margin: 0; padding: 12px; }
+  .title { color: #ffd60a; font-weight: bold; font-size: 16px; margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; border-bottom: 1px solid #2c2c2e; }
+  .time { color: #aeaeb2; font-family: monospace; }
+  .room { color: #0a84ff; font-weight: bold; }
+  .active { color: #32d74b; font-weight: bold; }
+  .past { color: #636366; }
+</style>
+</head>
+<body>
+  <div class="title" id="header">6В</div>
+  <div id="list"></div>
+
+<script>
+const bells = [
+  { num: 1, start: "08:30", end: "09:15" },
+  { num: 2, start: "09:25", end: "10:10" },
+  { num: 3, start: "10:20", end: "11:05" },
+  { num: 4, start: "11:20", end: "12:05" },
+  { num: 5, start: "12:25", end: "13:10" },
+  { num: 6, start: "13:25", end: "14:10" },
+  { num: 7, start: "14:20", end: "15:05" }
+];
+
+// 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт, 5 - Пт, 6 - Сб
+const schedule = {
+  1: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  2: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  3: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  4: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  5: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  6: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ]
+};
+
+const now = new Date();
+const day = now.getDay();
+const days = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
+document.getElementById("header").innerText = "6В • " + days[day];
+
+const lessons = schedule[day];
+const list = document.getElementById("list");
+
+if (!lessons || lessons.length === 0) {
+  list.innerHTML = "Сегодня уроков нет 🎉";
+} else {
+  const cur = now.getHours() * 60 + now.getMinutes();
+  lessons.forEach((l, i) => {
+    const b = bells[i];
+    const [sh, sm] = b.start.split(":").map(Number);
+    const [eh, em] = b.end.split(":").map(Number);
+    const s = sh * 60 + sm, e = eh * 60 + em;
+    const cls = (cur >= s && cur <= e) ? "active" : (cur > e ? "past" : "");
+    
+    list.innerHTML += `<div class="row ${cls}">
+      <span class="time">${b.num}. ${b.start}–${b.end}</span>
+      <span>${l.name}</span>
+      <span class="room">каб. ${l.room}</span>
+    </div>`;
+  });
+}
+</script>
+</body>
+</html> 
