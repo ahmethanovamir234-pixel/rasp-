@@ -2,142 +2,124 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=360, initial-scale=1.0">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     background: #1c1c1e;
     color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    width: 100%;
+    font-family: sans-serif;
+    width: 360px;
+    height: 175px;
     overflow: hidden;
   }
-  .card {
-    width: 100%;
-    height: 185px;
-    padding: 14px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: stretch;
+  table.main {
+    width: 360px;
+    height: 175px;
+    border-collapse: collapse;
+    table-layout: fixed;
   }
-  .left {
-    width: 53%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-right: 10px;
+  td.left {
+    width: 192px;
+    padding: 12px 8px 12px 14px;
+    vertical-align: top;
+  }
+  td.right {
+    width: 168px;
+    padding: 10px 10px 10px 10px;
+    border-left: 1px solid #2c2c2e;
+    vertical-align: middle;
   }
   .badge {
     color: #ff9f0a;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
+    font-size: 9px;
+    font-weight: bold;
     text-transform: uppercase;
     margin-bottom: 4px;
   }
   .main-status {
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: bold;
     line-height: 1.15;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
   .sub-status {
     color: #98989d;
-    font-size: 11px;
-    line-height: 1.25;
+    font-size: 10.5px;
+    line-height: 1.2;
+    height: 26px;
+    overflow: hidden;
   }
-  .timer-box {
-    display: flex;
-    align-items: center;
+  table.timer {
+    margin-top: 12px;
+    border-collapse: collapse;
   }
   .ring-wrap {
     position: relative;
-    width: 46px;
-    height: 46px;
-    margin-right: 10px;
-    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
   }
   svg {
     transform: rotate(-90deg);
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
+    display: block;
   }
-  circle {
-    fill: none;
-    stroke-width: 4.5;
-  }
+  circle { fill: none; stroke-width: 4.5; }
   .bg-ring { stroke: #2c2c2e; }
   .fg-ring { stroke: #32d74b; stroke-linecap: round; }
   .ring-text {
     position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    top: 0; left: 0; width: 44px; height: 44px;
+    line-height: 44px;
+    text-align: center;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: bold;
   }
-  .timer-info-label {
-    color: #98989d;
-    font-size: 10px;
-  }
-  .timer-info-val {
-    font-size: 13px;
-    font-weight: 700;
-    margin-top: 1px;
-  }
-  .right {
-    width: 47%;
-    border-left: 1px solid #2c2c2e;
-    padding-left: 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 5px;
-  }
+  .t-info { padding-left: 9px; vertical-align: middle; }
+  .t-label { color: #98989d; font-size: 10px; }
+  .t-val { font-size: 13px; font-weight: bold; margin-top: 1px; }
   .lesson-item {
-    font-size: 12px;
+    font-size: 11.5px;
+    line-height: 1.55;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     color: #e5e5ea;
   }
-  .lesson-item span.room {
-    color: #8e8e93;
-  }
-  .lesson-item.active {
-    color: #32d74b;
-    font-weight: 700;
-  }
-  .lesson-item.past {
-    color: #636366;
-  }
+  .room { color: #8e8e93; }
+  .active { color: #32d74b; font-weight: bold; }
+  .past { color: #636366; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="left">
-      <div>
+  <table class="main">
+    <tr>
+      <td class="left">
         <div class="badge" id="badge">6В</div>
         <div class="main-status" id="mainStatus">Загрузка...</div>
         <div class="sub-status" id="subStatus"></div>
-      </div>
-      <div class="timer-box">
-        <div class="ring-wrap">
-          <svg viewBox="0 0 46 46">
-            <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
-            <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
-          </svg>
-          <div class="ring-text" id="ringText">--</div>
-        </div>
-        <div>
-          <div class="timer-info-label" id="timerLabel">До начала</div>
-          <div class="timer-info-val" id="timerVal">--</div>
-        </div>
-      </div>
-    </div>
-    <div class="right" id="lessonList"></div>
-  </div>
+        <table class="timer">
+          <tr>
+            <td>
+              <div class="ring-wrap">
+                <svg viewBox="0 0 46 46">
+                  <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
+                  <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="ring-text" id="ringText">--</div>
+              </div>
+            </td>
+            <td class="t-info">
+              <div class="t-label" id="timerLabel">До начала</div>
+              <div class="t-val" id="timerVal">--</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+      <td class="right" id="lessonList"></td>
+    </tr>
+  </table>
 
 <script>
 const bells = [
