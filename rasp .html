@@ -5,25 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
+  html, body {
     background: #1c1c1e;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 12px 14px;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
     overflow: hidden;
+  }
+  .card {
+    width: 100%;
+    height: 185px;
+    padding: 14px 16px;
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: stretch;
   }
   .left {
-    width: 54%;
+    width: 53%;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    height: 100%;
-    padding-right: 8px;
+    padding-right: 10px;
   }
   .badge {
     color: #ff9f0a;
@@ -34,10 +36,10 @@
     margin-bottom: 4px;
   }
   .main-status {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
-    line-height: 1.2;
-    margin-bottom: 3px;
+    line-height: 1.15;
+    margin-bottom: 4px;
   }
   .sub-status {
     color: #98989d;
@@ -47,7 +49,6 @@
   .timer-box {
     display: flex;
     align-items: center;
-    margin-top: 8px;
   }
   .ring-wrap {
     position: relative;
@@ -66,7 +67,7 @@
     stroke-width: 4.5;
   }
   .bg-ring { stroke: #2c2c2e; }
-  .fg-ring { stroke: #32d74b; stroke-linecap: round; transition: stroke-dashoffset 0.3s; }
+  .fg-ring { stroke: #32d74b; stroke-linecap: round; }
   .ring-text {
     position: absolute;
     inset: 0;
@@ -86,16 +87,16 @@
     margin-top: 1px;
   }
   .right {
-    width: 46%;
+    width: 47%;
     border-left: 1px solid #2c2c2e;
-    padding-left: 10px;
+    padding-left: 12px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
   }
   .lesson-item {
-    font-size: 11.5px;
+    font-size: 12px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -114,27 +115,29 @@
 </style>
 </head>
 <body>
-  <div class="left">
-    <div>
-      <div class="badge" id="badge">6В</div>
-      <div class="main-status" id="mainStatus">Загрузка...</div>
-      <div class="sub-status" id="subStatus"></div>
-    </div>
-    <div class="timer-box">
-      <div class="ring-wrap">
-        <svg viewBox="0 0 46 46">
-          <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
-          <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
-        </svg>
-        <div class="ring-text" id="ringText">--</div>
-      </div>
+  <div class="card">
+    <div class="left">
       <div>
-        <div class="timer-info-label" id="timerLabel">До начала</div>
-        <div class="timer-info-val" id="timerVal">--</div>
+        <div class="badge" id="badge">6В</div>
+        <div class="main-status" id="mainStatus">Загрузка...</div>
+        <div class="sub-status" id="subStatus"></div>
+      </div>
+      <div class="timer-box">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 46 46">
+            <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
+            <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-text" id="ringText">--</div>
+        </div>
+        <div>
+          <div class="timer-info-label" id="timerLabel">До начала</div>
+          <div class="timer-info-val" id="timerVal">--</div>
+        </div>
       </div>
     </div>
+    <div class="right" id="lessonList"></div>
   </div>
-  <div class="right" id="lessonList"></div>
 
 <script>
 const bells = [
@@ -147,7 +150,6 @@ const bells = [
   { num: 7, start: "14:20", end: "15:05" }
 ];
 
-// Эмодзи подбираются автоматически по названию предмета
 function getIcon(name) {
   const n = name.toLowerCase();
   if (n.includes("фр") || n.includes("англ") || n.includes("яз")) return "🗣️";
@@ -232,7 +234,6 @@ let todayLessons = schedule[day] || [];
 let isNextDay = false;
 let daysAhead = 0;
 
-// Проверяем, не закончились ли уже уроки сегодня
 if (todayLessons.length === 0 || curMin > toMin(bells[todayLessons.length - 1].end)) {
   isNextDay = true;
   for (let i = 1; i <= 7; i++) {
@@ -256,7 +257,7 @@ const ringEl = document.getElementById("progressRing");
 const listEl = document.getElementById("lessonList");
 
 const circumference = 119.38;
-let progress = 1; // от 0 до 1
+let progress = 1;
 let activeIndex = -1;
 
 if (isNextDay) {
@@ -273,14 +274,12 @@ if (isNextDay) {
   progress = Math.max(0.1, Math.min(1, 1 - minsLeft / 960));
 } else {
   badgeEl.innerText = `6В • ${daysNames[day]}`;
-  let stateFound = false;
 
   for (let i = 0; i < todayLessons.length; i++) {
     const s = toMin(bells[i].start);
     const e = toMin(bells[i].end);
 
     if (curMin < s) {
-      // Перемена или до 1-го урока
       const minsLeft = s - curMin;
       const f = formatDiff(minsLeft);
       mainEl.innerText = i === 0 ? "Скоро 1-й урок" : "Перемена";
@@ -290,10 +289,8 @@ if (isNextDay) {
       timerValEl.innerText = f.full;
       const prevEnd = i === 0 ? s - 60 : toMin(bells[i - 1].end);
       progress = Math.max(0.05, (curMin - prevEnd) / (s - prevEnd));
-      stateFound = true;
       break;
     } else if (curMin >= s && curMin <= e) {
-      // Идёт урок
       activeIndex = i;
       const minsLeft = e - curMin;
       const f = formatDiff(minsLeft);
@@ -305,7 +302,6 @@ if (isNextDay) {
       timerLabelEl.innerText = "До звонка";
       timerValEl.innerText = f.full;
       progress = Math.max(0.05, (e - curMin) / (e - s));
-      stateFound = true;
       break;
     }
   }
@@ -313,7 +309,6 @@ if (isNextDay) {
 
 ringEl.style.strokeDashoffset = circumference * (1 - progress);
 
-// Отрисовка списка справа
 todayLessons.forEach((l, idx) => {
   let cls = "lesson-item";
   if (!isNextDay) {
