@@ -206,9 +206,6 @@ const schedule = {
 };
 
 const daysNames = ["ВОСКРЕСЕНЬЕ", "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"];
-const now = new Date();
-let day = now.getDay();
-const curMin = now.getHours() * 60 + now.getMinutes();
 
 function toMin(t) {
   const [h, m] = t.split(":").map(Number);
@@ -222,94 +219,106 @@ function formatDiff(mins) {
   return { short: `${m}м`, full: `${m} мин` };
 }
 
-let todayLessons = schedule[day] || [];
-let isNextDay = false;
-let daysAhead = 0;
+function updateWidget() {
+  const now = new Date();
+  let day = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
 
-if (todayLessons.length === 0 || curMin > toMin(bells[todayLessons.length - 1].end)) {
-  isNextDay = true;
-  for (let i = 1; i <= 7; i++) {
-    let checkDay = (day + i) % 7;
-    if (schedule[checkDay] && schedule[checkDay].length > 0) {
-      day = checkDay;
-      todayLessons = schedule[checkDay];
-      daysAhead = i;
-      break;
+  let todayLessons = schedule[day] || [];
+  let isNextDay = false;
+  let daysAhead = 0;
+
+  if (todayLessons.length === 0 || curMin > toMin(bells[todayLessons.length - 1].end)) {
+    isNextDay = true;
+    for (let i = 1; i <= 7; i++) {
+      let checkDay = (day + i) % 7;
+      if (schedule[checkDay] && schedule[checkDay].length > 0) {
+        day = checkDay;
+        todayLessons = schedule[checkDay];
+        daysAhead = i;
+        break;
+      }
     }
   }
-}
 
-const badgeEl = document.getElementById("badge");
-const mainEl = document.getElementById("mainStatus");
-const subEl = document.getElementById("subStatus");
-const ringTextEl = document.getElementById("ringText");
-const timerLabelEl = document.getElementById("timerLabel");
-const timerValEl = document.getElementById("timerVal");
-const ringEl = document.getElementById("progressRing");
-const listEl = document.getElementById("lessonList");
+  const badgeEl = document.getElementById("badge");
+  const mainEl = document.getElementById("mainStatus");
+  const subEl = document.getElementById("subStatus");
+  const ringTextEl = document.getElementById("ringText");
+  const timerLabelEl = document.getElementById("timerLabel");
+  const timerValEl = document.getElementById("timerVal");
+  const ringEl = document.getElementById("progressRing");
+  const listEl = document.getElementById("lessonList");
 
-const circumference = 119.38;
-let progress = 1;
-let activeIndex = -1;
+  const circumference = 119.38;
+  let progress = 1;
+  let activeIndex = -1;
 
-if (isNextDay) {
-  badgeEl.innerText = `${daysNames[day]} • СЛЕДУЮЩИЙ ДЕНЬ`;
-  mainEl.innerText = "На сегодня всё";
-  subEl.innerText = `Следующий: ${formatLessonText(todayLessons[0])}`;
-  
-  const firstStart = toMin(bells[0].start);
-  const minsLeft = (daysAhead * 1440 - curMin) + firstStart;
-  const f = formatDiff(minsLeft);
-  ringTextEl.innerText = f.short;
-  timerLabelEl.innerText = "До начала";
-  timerValEl.innerText = f.full;
-  progress = Math.max(0.1, Math.min(1, 1 - minsLeft / 960));
-} else {
-  badgeEl.innerText = `6В • ${daysNames[day]}`;
+  if (isNextDay) {
+    badgeEl.innerText = `${daysNames[day]} • СЛЕДУЮЩИЙ ДЕНЬ`;
+    mainEl.innerText = "На сегодня всё";
+    subEl.innerText = `Следующий: ${formatLessonText(todayLessons[0])}`;
+    
+    const firstStart = toMin(bells[0].start);
+    const minsLeft = (daysAhead * 1440 - curMin) + firstStart;
+    const f = formatDiff(minsLeft);
+    ringTextEl.innerText = f.short;
+    timerLabelEl.innerText = "До начала";
+    timerValEl.innerText = f.full;
+    progress = Math.max(0.1, Math.min(1, 1 - minsLeft / 960));
+  } else {
+    badgeEl.innerText = `6В • ${daysNames[day]}`;
 
-  for (let i = 0; i < todayLessons.length; i++) {
-    const s = toMin(bells[i].start);
-    const e = toMin(bells[i].end);
+    for (let i = 0; i < todayLessons.length; i++) {
+      const s = toMin(bells[i].start);
+      const e = toMin(bells[i].end);
 
-    if (curMin < s) {
-      const minsLeft = s - curMin;
-      const f = formatDiff(minsLeft);
-      mainEl.innerText = i === 0 ? "Скоро 1-й урок" : "Перемена";
-      subEl.innerText = `Следующий: ${formatLessonText(todayLessons[i])}`;
-      ringTextEl.innerText = f.short;
-      timerLabelEl.innerText = "До начала";
-      timerValEl.innerText = f.full;
-      const prevEnd = i === 0 ? s - 60 : toMin(bells[i - 1].end);
-      progress = Math.max(0.05, (curMin - prevEnd) / (s - prevEnd));
-      break;
-    } else if (curMin >= s && curMin <= e) {
-      activeIndex = i;
-      const minsLeft = e - curMin;
-      const f = formatDiff(minsLeft);
-      mainEl.innerText = todayLessons[i].name;
-      subEl.innerText = todayLessons[i + 1]
-        ? `Далее: ${formatLessonText(todayLessons[i + 1])}`
-        : (todayLessons[i].room ? `Каб. ${todayLessons[i].room} • Последний урок` : "Последний урок");
-      ringTextEl.innerText = f.short;
-      timerLabelEl.innerText = "До звонка";
-      timerValEl.innerText = f.full;
-      progress = Math.max(0.05, (e - curMin) / (e - s));
-      break;
+      if (curMin < s) {
+        const minsLeft = s - curMin;
+        const f = formatDiff(minsLeft);
+        mainEl.innerText = i === 0 ? "Скоро 1-й урок" : "Перемена";
+        subEl.innerText = `Следующий: ${formatLessonText(todayLessons[i])}`;
+        ringTextEl.innerText = f.short;
+        timerLabelEl.innerText = "До начала";
+        timerValEl.innerText = f.full;
+        const prevEnd = i === 0 ? s - 60 : toMin(bells[i - 1].end);
+        progress = Math.max(0.05, (curMin - prevEnd) / (s - prevEnd));
+        break;
+      } else if (curMin >= s && curMin <= e) {
+        activeIndex = i;
+        const minsLeft = e - curMin;
+        const f = formatDiff(minsLeft);
+        mainEl.innerText = todayLessons[i].name;
+        subEl.innerText = todayLessons[i + 1]
+          ? `Далее: ${formatLessonText(todayLessons[i + 1])}`
+          : (todayLessons[i].room ? `Каб. ${todayLessons[i].room} • Последний урок` : "Последний урок");
+        ringTextEl.innerText = f.short;
+        timerLabelEl.innerText = "До звонка";
+        timerValEl.innerText = f.full;
+        progress = Math.max(0.05, (e - curMin) / (e - s));
+        break;
+      }
     }
   }
+
+  ringEl.style.strokeDashoffset = circumference * (1 - progress);
+
+  let html = "";
+  todayLessons.forEach((l, idx) => {
+    let cls = "lesson-item";
+    if (!isNextDay) {
+      if (idx === activeIndex) cls += " active";
+      else if (curMin > toMin(bells[idx].end)) cls += " past";
+    }
+    const roomHtml = l.room ? ` <span class="room">(${l.room})</span>` : "";
+    html += `<div class="${cls}">${getIcon(l.name)} ${l.name}${roomHtml}</div>`;
+  });
+  listEl.innerHTML = html;
 }
 
-ringEl.style.strokeDashoffset = circumference * (1 - progress);
-
-todayLessons.forEach((l, idx) => {
-  let cls = "lesson-item";
-  if (!isNextDay) {
-    if (idx === activeIndex) cls += " active";
-    else if (curMin > toMin(bells[idx].end)) cls += " past";
-  }
-  const roomHtml = l.room ? ` <span class="room">(${l.room})</span>` : "";
-  listEl.innerHTML += `<div class="${cls}">${getIcon(l.name)} ${l.name}${roomHtml}</div>`;
-});
+updateWidget();
+setInterval(updateWidget, 15000);
+document.addEventListener("visibilitychange", updateWidget);
 </script>
 </body>
 </html> 
