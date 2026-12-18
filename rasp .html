@@ -149,6 +149,10 @@ function getIcon(name) {
   return "📘";
 }
 
+function formatLessonText(l) {
+  return l.room ? `${l.name} (${l.room})` : l.name;
+}
+
 // 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт, 5 - Пт, 6 - Сб
 const schedule = {
   1: [
@@ -187,11 +191,10 @@ const schedule = {
     { name: "Рус. язык", room: "10" }
   ],
   6: [
-    { name: "Фр. язык", room: "17/34" },
-    { name: "Род. язык", room: "7/29" },
-    { name: "Лит-ра", room: "18" },
-    { name: "История", room: "15" },
-    { name: "Рус. язык", room: "10" }
+    { name: "Математика", room: "40" },
+    { name: "Физ-ра", room: "" },
+    { name: "Биология", room: "41" },
+    { name: "История", room: "15" }
   ]
 };
 
@@ -245,7 +248,7 @@ let activeIndex = -1;
 if (isNextDay) {
   badgeEl.innerText = `${daysNames[day]} • СЛЕДУЮЩИЙ ДЕНЬ`;
   mainEl.innerText = "На сегодня всё";
-  subEl.innerText = `Следующий: ${todayLessons[0].name} (${todayLessons[0].room})`;
+  subEl.innerText = `Следующий: ${formatLessonText(todayLessons[0])}`;
   
   const firstStart = toMin(bells[0].start);
   const minsLeft = (daysAhead * 1440 - curMin) + firstStart;
@@ -265,7 +268,7 @@ if (isNextDay) {
       const minsLeft = s - curMin;
       const f = formatDiff(minsLeft);
       mainEl.innerText = i === 0 ? "Скоро 1-й урок" : "Перемена";
-      subEl.innerText = `Следующий: ${todayLessons[i].name} (${todayLessons[i].room})`;
+      subEl.innerText = `Следующий: ${formatLessonText(todayLessons[i])}`;
       ringTextEl.innerText = f.short;
       timerLabelEl.innerText = "До начала";
       timerValEl.innerText = f.full;
@@ -278,8 +281,8 @@ if (isNextDay) {
       const f = formatDiff(minsLeft);
       mainEl.innerText = todayLessons[i].name;
       subEl.innerText = todayLessons[i + 1]
-        ? `Далее: ${todayLessons[i + 1].name} (${todayLessons[i + 1].room})`
-        : `Каб. ${todayLessons[i].room} • Последний урок`;
+        ? `Далее: ${formatLessonText(todayLessons[i + 1])}`
+        : (todayLessons[i].room ? `Каб. ${todayLessons[i].room} • Последний урок` : "Последний урок");
       ringTextEl.innerText = f.short;
       timerLabelEl.innerText = "До звонка";
       timerValEl.innerText = f.full;
@@ -297,7 +300,8 @@ todayLessons.forEach((l, idx) => {
     if (idx === activeIndex) cls += " active";
     else if (curMin > toMin(bells[idx].end)) cls += " past";
   }
-  listEl.innerHTML += `<div class="${cls}">${getIcon(l.name)} ${l.name} <span class="room">(${l.room})</span></div>`;
+  const roomHtml = l.room ? ` <span class="room">(${l.room})</span>` : "";
+  listEl.innerHTML += `<div class="${cls}">${getIcon(l.name)} ${l.name}${roomHtml}</div>`;
 });
 </script>
 </body>
