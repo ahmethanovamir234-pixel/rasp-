@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=360, initial-scale=1.0">
+<title>Расписание 6В</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #070913;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.32) 0%, transparent 50%),
+      radial-gradient(circle at 85% 20%, rgba(138, 43, 226, 0.42) 0%, transparent 55%),
+      radial-gradient(circle at 50% 90%, rgba(50, 215, 75, 0.22) 0%, transparent 55%),
+      linear-gradient(135deg, #070913 0%, #11162d 50%, #19102e 100%);
+    background-size: cover;
+  }
+  body.holiday-bg {
+    background-color: #071713;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(0, 230, 130, 0.35) 0%, transparent 55%),
+      radial-gradient(circle at 80% 80%, rgba(255, 200, 0, 0.28) 0%, transparent 55%),
+      linear-gradient(135deg, #071713 0%, #0f2924 50%, #161830 100%);
+  }
+  body.newyear-bg {
+    background-color: #190716;
+    background-image:
+      radial-gradient(circle at 80% 15%, rgba(255, 55, 95, 0.45) 0%, transparent 55%),
+      radial-gradient(circle at 20% 85%, rgba(255, 214, 10, 0.38) 0%, transparent 55%),
+      linear-gradient(135deg, #190716 0%, #2a0e2e 50%, #101530 100%);
+  }
+  .widget-card {
+    width: 360px;
+    height: 175px;
+    background: rgba(12, 16, 30, 0.45);
+    overflow: hidden;
+  }
+  table.main {
+    width: 360px;
+    height: 175px;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  td.left {
+    width: 192px;
+    padding: 12px 8px 12px 14px;
+    vertical-align: top;
+  }
+  td.right {
+    width: 168px;
+    padding: 8px 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    vertical-align: middle;
+  }
+  .badge {
+    color: #ffd60a;
+    font-size: 9px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+  }
+  .main-status {
+    font-size: 15.5px;
+    font-weight: bold;
+    line-height: 1.15;
+    margin-bottom: 3px;
+    text-shadow: 0 1px 6px rgba(0,0,0,0.5);
+  }
+  .sub-status {
+    color: #b8c0d4;
+    font-size: 10.5px;
+    line-height: 1.2;
+    height: 26px;
+    overflow: hidden;
+  }
+  table.timer {
+    margin-top: 12px;
+    border-collapse: collapse;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 44px;
+    height: 44px;
+  }
+  svg {
+    transform: rotate(-90deg);
+    width: 44px;
+    height: 44px;
+    display: block;
+  }
+  circle { fill: none; stroke-width: 4.5; }
+  .bg-ring { stroke: rgba(255, 255, 255, 0.14); }
+  .fg-ring { stroke: #32d74b; stroke-linecap: round; }
+  .ring-text {
+    position: absolute;
+    top: 0; left: 0; width: 44px; height: 44px;
+    line-height: 44px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .t-info { padding-left: 9px; vertical-align: middle; }
+  .t-label { color: #b8c0d4; font-size: 10px; }
+  .t-val { font-size: 13px; font-weight: bold; margin-top: 1px; }
+  .lesson-item {
+    font-size: 11px;
+    line-height: 1.44;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #f2f4f8;
+  }
+  .room { color: #9ea8c0; }
+  .active { color: #32d74b; font-weight: bold; }
+  .past { color: rgba(255, 255, 255, 0.35); }
+</style>
+</head>
+<body>
+  <div class="widget-card">
+    <table class="main">
+      <tr>
+        <td class="left">
+          <div class="badge" id="badge">6В</div>
+          <div class="main-status" id="mainStatus">Загрузка...</div>
+          <div class="sub-status" id="subStatus"></div>
+          <table class="timer">
+            <tr>
+              <td>
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 46 46">
+                    <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
+                    <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="ring-text" id="ringText">--</div>
+                </div>
+              </td>
+              <td class="t-info">
+                <div class="t-label" id="timerLabel">До начала</div>
+                <div class="t-val" id="timerVal">--</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td class="right" id="lessonList"></td>
+      </tr>
+    </table>
+  </div>
+
+<script>
+const bells = [
+  { num: 1, start: "08:30", end: "09:15" },
+  { num: 2, start: "09:25", end: "10:10" },
+  { num: 3, start: "10:20", end: "11:05" },
+  { num: 4, start: "11:20", end: "12:05" },
+  { num: 5, start: "12:25", end: "13:10" },
+  { num: 6, start: "13:25", end: "14:10" },
+  { num: 7, start: "14:20", end: "15:05" }
+];
+
+function getIcon(name) {
+  const n = name.toLowerCase();
+  if (n.includes("разг")) return "💬";
+  if (n.includes("фр") || n.includes("англ") || n.includes("яз")) return "🗣️";
+  if (n.includes("рус")) return "✍️";
+  if (n.includes("лит")) return "📖";
+  if (n.includes("ист")) return "🏛️";
+  if (n.includes("мат") || n.includes("алг") || n.includes("геом")) return "📐";
+  if (n.includes("физ-ра") || n.includes("физк")) return "🏃";
+  if (n.includes("био") || n.includes("окр")) return "🌿";
+  if (n.includes("геог")) return "🌍";
+  if (n.includes("изо") || n.includes("рис")) return "🎨";
+  if (n.includes("муз")) return "🎵";
+  if (n.includes("техн") || n.includes("труд")) return "🛠️";
+  if (n.includes("инф")) return "💻";
+  return "📘";
+}
+
+function formatLessonText(l) {
+  return l.room ? l.name + " (" + l.room + ")" : l.name;
+}
+
+const schedule = {
+  1: [
+    { name: "Разговоры о важном", room: "40" },
+    { name: "География", room: "31" },
+    { name: "Математика", room: "40" },
+    { name: "Лит-ра", room: "21" },
+    { name: "Фр. язык", room: "34/17" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  2: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  3: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  4: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  5: [
+    { name: "Фр. язык", room: "17/34" },
+    { name: "Род. язык", room: "7/29" },
+    { name: "Лит-ра", room: "18" },
+    { name: "История", room: "15" },
+    { name: "Рус. язык", room: "10" }
+  ],
+  6: [
+    { name: "Математика", room: "40" },
+    { name: "Физ-ра", room: "" },
+    { name: "Биология", room: "41" },
+    { name: "История", room: "15" }
+  ]
+};
+
+const daysNames = ["ВОСКРЕСЕНЬЕ", "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"];
+
+function toMin(t) {
+  const parts = t.split(":");
+  return Number(parts[0]) * 60 + Number(parts[1]);
+}
+
+function formatDiff(mins) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  if (h > 0) return { short: h + "ч", full: h + " ч " + m + " мин" };
+  return { short: m + "м", full: m + " мин" };
+}
+
+function renderList(lessons, activeIdx) {
+  const listEl = document.getElementById("lessonList");
+  if (!lessons || lessons.length === 0) {
+    listEl.innerHTML = "<div class='lesson-item'>🎉 Уроков нет</div>";
+    return;
+  }
+  let html = "";
+  for (let i = 0; i < lessons.length; i++) {
+    const l = lessons[i];
+    let cls = "lesson-item";
+    if (i < activeIdx) cls += " past";
+    else if (i === activeIdx) cls += " active";
+    const roomStr = l.room ? " <span class='room'>(" + l.room + ")</span>" : "";
+    html += "<div class='" + cls + "'>" + (i + 1) + ". " + getIcon(l.name) + " " + l.name + roomStr + "</div>";
+  }
+  listEl.innerHTML = html;
+}
+
+function updateWidget() {
+  const now = new Date();
+  const month = now.getMonth();
+  const date = now.getDate();
+  const year = now.getFullYear();
+
+  const badgeEl = document.getElementById("badge");
+  const mainEl = document.getElementById("mainStatus");
+  const subEl = document.getElementById("subStatus");
+  const ringTextEl = document.getElementById("ringText");
+  const timerLabelEl = document.getElementById("timerLabel");
+  const timerValEl = document.getElementById("timerVal");
+  const ringEl = document.getElementById("progressRing");
+  const listEl = document.getElementById("lessonList");
+  const circumference = 119.38;
+
+  document.body.className = "";
+
+  if (month === 0 && date === 1) {
+    document.body.className = "newyear-bg";
+    badgeEl.innerText = "1 ЯНВАРЯ • " + year + " ГОД";
+    mainEl.innerText = "С Новым годом! 🎄";
+    subEl.innerText = "Пусть в новом году всё будет на пятёрки ✨";
+    ringTextEl.innerText = "🥳";
+    ringEl.style.stroke = "#ffd60a";
+    ringEl.style.strokeDashoffset = 0;
+    timerLabelEl.innerText = "Праздник";
+    timerValEl.innerText = "С Новым " + year + "!";
+    listEl.innerHTML =
+      "<div class='lesson-item'>🎄 Ура, наступил " + year + "!</div>" +
+      "<div class='lesson-item'>🎁 Желаем крутых побед</div>" +
+      "<div class='lesson-item'>❄️ Отличных каникул</div>" +
+      "<div class='lesson-item'>✨ Исполнения желаний</div>" +
+      "<div class='lesson-item'>🍊 Мандаринов и отдыха</div>";
+    return;
+  }
+
+  if ((month === 11 && date >= 27) || (month === 0 && date >= 2 && date <= 10)) {
+    document.body.className = "holiday-bg";
+    const targetYear = month === 11 ? year + 1 : year;
+    const newYear = new Date(targetYear, 0, 1, 0, 0, 0);
+    const diffMs = newYear - now;
+
+    badgeEl.innerText = "6В • ЗИМНИЕ КАНИКУЛЫ";
+    mainEl.innerText = "Ура, каникулы! 🎉";
+    subEl.innerText = "Никаких уроков — отдыхай и набирайся сил ❄️";
+    ringEl.style.stroke = "#32d74b";
+
+    if (diffMs > 0) {
+      const totalMins = Math.floor(diffMs / 60000);
+      const daysLeft = Math.floor(totalMins / 1440);
+      const hoursLeft = Math.floor((totalMins % 1440) / 60);
+      ringTextEl.innerText = daysLeft > 0 ? daysLeft + "д" : hoursLeft + "ч";
+      timerLabelEl.innerText = "До Нового года";
+      timerValEl.innerText = daysLeft > 0 ? daysLeft + " дн. " + hoursLeft + " ч" : hoursLeft + " ч " + (totalMins % 60) + " мин";
+      ringEl.style.strokeDashoffset = circumference * Math.max(0.05, Math.min(1, daysLeft / 5));
+    } else {
+      ringTextEl.innerText = "❄️";
+      timerLabelEl.innerText = "Статус";
+      timerValEl.innerText = "Отдыхаем!";
+      ringEl.style.strokeDashoffset = 0;
+    }
+
+    listEl.innerHTML =
+      "<div class='lesson-item active'>🎉 Каникулы начались!</div>" +
+      "<div class='lesson-item'>🛌 Высыпаться до обеда</div>" +
+      "<div class='lesson-item'>⛄ Гулять и кататься</div>" +
+      "<div class='lesson-item'>🎮 Играть без домашки</div>" +
+      "<div class='lesson-item'>✨ Набираться сил</div>";
+    return;
+  }
+
+  const day = now.getDay();
+  const curMin = now.getHours() * 60 + now.getMinutes();
+  const todayLessons = schedule[day] || [];
+
+  if (day === 0 || todayLessons.length === 0) {
+    badgeEl.innerText = "6В • " + daysNames[day];
+    mainEl.innerText = "Выходной! 😎";
+    subEl.innerText = "Завтра понедельник, 1-й урок в 08:30";
+    ringTextEl.innerText = "💤";
+    ringEl.style.stroke = "#32d74b";
+    ringEl.style.strokeDashoffset = 0;
+    timerLabelEl.innerText = "На завтра";
+    timerValEl.innerText = "Понедельник";
+    renderList(schedule[1], -1);
+    return;
+  }
+
+  badgeEl.innerText = "6В • " + daysNames[day];
+  const firstStart = toMin(bells[0].start);
+  const lastBell = bells[todayLessons.length - 1];
+  const lastEnd = toMin(lastBell.end);
+
+  if (curMin < firstStart) {
+    const diff = firstStart - curMin;
+    const f = formatDiff(diff);
+    mainEl.innerText = formatLessonText(todayLessons[0]);
+    subEl.innerText = "Первый урок в " + bells[0].start;
+    ringTextEl.innerText = f.short;
+    ringEl.style.stroke = "#ffd60a";
+    ringEl.style.strokeDashoffset = circumference * Math.min(1, diff / 60);
+    timerLabelEl.innerText = "До 1-го урока";
+    timerValEl.innerText = f.full;
+    renderList(todayLessons, 0);
+    return;
+  }
+
+  if (curMin >= lastEnd) {
+    const nextDay = day === 6 ? 1 : day + 1;
+    const nextDayName = day === 6 ? "понедельник" : daysNames[nextDay].toLowerCase();
+    mainEl.innerText = "Уроки закончились 🎉";
+    subEl.innerText = "Расписание на " + nextDayName + " →";
+    ringTextEl.innerText = "✅";
+    ringEl.style.stroke = "#32d74b";
+    ringEl.style.strokeDashoffset = 0;
+    timerLabelEl.innerText = "Статус";
+    timerValEl.innerText = "Свободен!";
+    renderList(schedule[nextDay], -1);
+    return;
+  }
+
+  for (let i = 0; i < todayLessons.length; i++) {
+    const s = toMin(bells[i].start);
+    const e = toMin(bells[i].end);
+
+    if (curMin >= s && curMin < e) {
+      const left = e - curMin;
+      const total = e - s;
+      const f = formatDiff(left);
+      mainEl.innerText = formatLessonText(todayLessons[i]);
+      subEl.innerText = i + 1 < todayLessons.length
+        ? "Далее: " + formatLessonText(todayLessons[i + 1])
+        : "Это последний урок сегодня!";
+      ringTextEl.innerText = f.short;
+      ringEl.style.stroke = "#32d74b";
+      ringEl.style.strokeDashoffset = circumference * (1 - left / total);
+      timerLabelEl.innerText = "До звонка";
+      timerValEl.innerText = f.full;
+      renderList(todayLessons, i);
+      return;
+    }
+
+    if (i + 1 < todayLessons.length) {
+      const nextS = toMin(bells[i + 1].start);
+      if (curMin >= e && curMin < nextS) {
+        const left = nextS - curMin;
+        const total = nextS - e;
+        const f = formatDiff(left);
+        mainEl.innerText = "Перемена ☕";
+        subEl.innerText = "След: " + formatLessonText(todayLessons[i + 1]);
+        ringTextEl.innerText = f.short;
+        ringEl.style.stroke = "#0a84ff";
+        ringEl.style.strokeDashoffset = circumference * (1 - left / total);
+        timerLabelEl.innerText = "До урока";
+        timerValEl.innerText = f.full;
+        renderList(todayLessons, i + 1);
+        return;
+      }
+    }
+  }
+}
+
+updateWidget();
+setInterval(updateWidget, 15000);
+</script>
+</body>
+</html>
