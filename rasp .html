@@ -1,43 +1,58 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=360, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Расписание 6В</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html {
-    background: #0b0f19;
-  }
-  body {
+  html, body {
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    width: 360px;
-    height: 175px;
-    overflow: hidden;
-    background-color: #0b0f19;
+    background-color: #070913;
     background-image:
-      radial-gradient(circle at 85% 20%, rgba(120, 80, 255, 0.45), transparent 55%),
-      radial-gradient(circle at 15% 85%, rgba(0, 180, 255, 0.35), transparent 50%),
-      linear-gradient(135deg, #0b0f19 0%, #161b33 50%, #1d1536 100%);
-    background-repeat: no-repeat;
+      radial-gradient(circle at 15% 15%, rgba(0, 210, 255, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 85% 20%, rgba(138, 43, 226, 0.35) 0%, transparent 50%),
+      radial-gradient(circle at 50% 90%, rgba(50, 215, 75, 0.18) 0%, transparent 50%),
+      linear-gradient(135deg, #070913 0%, #11162d 50%, #19102e 100%);
+    background-size: cover;
+    background-attachment: fixed;
   }
   body.holiday-bg {
-    background-color: #0d1f1a;
+    background-color: #071713;
     background-image:
-      radial-gradient(circle at 80% 15%, rgba(255, 200, 0, 0.35), transparent 50%),
-      radial-gradient(circle at 20% 85%, rgba(0, 210, 120, 0.35), transparent 55%),
-      linear-gradient(135deg, #0d1f1a 0%, #142b29 50%, #1c1838 100%);
+      radial-gradient(circle at 20% 20%, rgba(0, 230, 130, 0.3) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(255, 200, 0, 0.25) 0%, transparent 50%),
+      linear-gradient(135deg, #071713 0%, #0f2924 50%, #161830 100%);
   }
   body.newyear-bg {
-    background-color: #1f0c1d;
+    background-color: #190716;
     background-image:
-      radial-gradient(circle at 85% 15%, rgba(255, 60, 100, 0.45), transparent 55%),
-      radial-gradient(circle at 15% 85%, rgba(255, 215, 0, 0.4), transparent 55%),
-      linear-gradient(135deg, #1f0c1d 0%, #2b1230 50%, #141936 100%);
+      radial-gradient(circle at 80% 15%, rgba(255, 55, 95, 0.4) 0%, transparent 50%),
+      radial-gradient(circle at 20% 85%, rgba(255, 214, 10, 0.35) 0%, transparent 50%),
+      linear-gradient(135deg, #190716 0%, #2a0e2e 50%, #101530 100%);
   }
-  table.main {
+  .widget-card {
     width: 360px;
     height: 175px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    overflow: hidden;
+  }
+  table.main {
+    width: 100%;
+    height: 100%;
     border-collapse: collapse;
     table-layout: fixed;
   }
@@ -49,8 +64,8 @@
   td.right {
     width: 168px;
     padding: 8px 10px;
-    background: rgba(255, 255, 255, 0.06);
-    border-left: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(0, 0, 0, 0.22);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
     vertical-align: middle;
   }
   .badge {
@@ -58,16 +73,14 @@
     font-size: 9px;
     font-weight: bold;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
     margin-bottom: 4px;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.5);
   }
   .main-status {
     font-size: 15.5px;
     font-weight: bold;
     line-height: 1.15;
     margin-bottom: 3px;
-    text-shadow: 0 1px 6px rgba(0,0,0,0.5);
   }
   .sub-status {
     color: #b8c0d4;
@@ -77,7 +90,7 @@
     overflow: hidden;
   }
   table.timer {
-    margin-top: 12px;
+    margin-top: 10px;
     border-collapse: collapse;
   }
   .ring-wrap {
@@ -93,7 +106,7 @@
   }
   circle { fill: none; stroke-width: 4.5; }
   .bg-ring { stroke: rgba(255, 255, 255, 0.14); }
-  .fg-ring { stroke: #32d74b; stroke-linecap: round; }
+  .fg-ring { stroke: #32d74b; stroke-linecap: round; transition: stroke-dashoffset 0.4s ease; }
   .ring-text {
     position: absolute;
     top: 0; left: 0; width: 44px; height: 44px;
@@ -107,7 +120,7 @@
   .t-val { font-size: 13px; font-weight: bold; margin-top: 1px; }
   .lesson-item {
     font-size: 11px;
-    line-height: 1.42;
+    line-height: 1.44;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -119,33 +132,35 @@
 </style>
 </head>
 <body>
-  <table class="main">
-    <tr>
-      <td class="left">
-        <div class="badge" id="badge">6В</div>
-        <div class="main-status" id="mainStatus">Загрузка...</div>
-        <div class="sub-status" id="subStatus"></div>
-        <table class="timer">
-          <tr>
-            <td>
-              <div class="ring-wrap">
-                <svg viewBox="0 0 46 46">
-                  <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
-                  <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
-                </svg>
-                <div class="ring-text" id="ringText">--</div>
-              </div>
-            </td>
-            <td class="t-info">
-              <div class="t-label" id="timerLabel">До начала</div>
-              <div class="t-val" id="timerVal">--</div>
-            </td>
-          </tr>
-        </table>
-      </td>
-      <td class="right" id="lessonList"></td>
-    </tr>
-  </table>
+  <div class="widget-card">
+    <table class="main">
+      <tr>
+        <td class="left">
+          <div class="badge" id="badge">6В</div>
+          <div class="main-status" id="mainStatus">Загрузка...</div>
+          <div class="sub-status" id="subStatus"></div>
+          <table class="timer">
+            <tr>
+              <td>
+                <div class="ring-wrap">
+                  <svg viewBox="0 0 46 46">
+                    <circle class="bg-ring" cx="23" cy="23" r="19"></circle>
+                    <circle class="fg-ring" id="progressRing" cx="23" cy="23" r="19" stroke-dasharray="119.38" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <div class="ring-text" id="ringText">--</div>
+                </div>
+              </td>
+              <td class="t-info">
+                <div class="t-label" id="timerLabel">До начала</div>
+                <div class="t-val" id="timerVal">--</div>
+              </td>
+            </tr>
+          </table>
+        </td>
+        <td class="right" id="lessonList"></td>
+      </tr>
+    </table>
+  </div>
 
 <script>
 const bells = [
@@ -239,20 +254,20 @@ function formatDiff(mins) {
   return { short: m + "м", full: m + " мин" };
 }
 
-function renderList(lessons, activeIdx, isPastAll) {
+function renderList(lessons, activeIdx) {
   const listEl = document.getElementById("lessonList");
   if (!lessons || lessons.length === 0) {
-    listEl.innerHTML = '<div class="lesson-item">🎉 Уроков нет</div>';
+    listEl.innerHTML = "<div class='lesson-item'>🎉 Уроков нет</div>";
     return;
   }
   let html = "";
   for (let i = 0; i < lessons.length; i++) {
     const l = lessons[i];
     let cls = "lesson-item";
-    if (isPastAll || i < activeIdx) cls += " past";
+    if (i < activeIdx) cls += " past";
     else if (i === activeIdx) cls += " active";
-    const roomStr = l.room ? ' <span class="room">(' + l.room + ')</span>' : "";
-    html += '<div class="' + cls + '">' + (i + 1) + '. ' + getIcon(l.name) + ' ' + l.name + roomStr + '</div>';
+    const roomStr = l.room ? " <span class='room'>(" + l.room + ")</span>" : "";
+    html += "<div class='" + cls + "'>" + (i + 1) + ". " + getIcon(l.name) + " " + l.name + roomStr + "</div>";
   }
   listEl.innerHTML = html;
 }
@@ -286,29 +301,29 @@ function updateWidget() {
     timerLabelEl.innerText = "Праздник";
     timerValEl.innerText = "С Новым " + year + "!";
     listEl.innerHTML =
-      '<div class="lesson-item">🎄 Ура, наступил ' + year + '!</div>' +
-      '<div class="lesson-item">🎁 Желаем крутых побед</div>' +
-      '<div class="lesson-item">❄️ Отличных каникул</div>' +
-      '<div class="lesson-item">✨ Исполнения желаний</div>' +
-      '<div class="lesson-item">🍊 Мандаринов и отдыха</div>';
+      "<div class='lesson-item'>🎄 Ура, наступил " + year + "!</div>" +
+      "<div class='lesson-item'>🎁 Желаем крутых побед</div>" +
+      "<div class='lesson-item'>❄️ Отличных каникул</div>" +
+      "<div class='lesson-item'>✨ Исполнения желаний</div>" +
+      "<div class='lesson-item'>🍊 Мандаринов и отдыха</div>";
     return;
   }
 
   if ((month === 11 && date >= 27) || (month === 0 && date >= 2 && date <= 10)) {
     document.body.className = "holiday-bg";
-    const targetYear = month === 11 ? year + 1 : year;
-    const newYear = new Date(targetYear, 0, 1, 0, 0, 0);
-    const diffMs = newYear - now;
-
-    badgeEl.innerText = "6В • ЗИМНИЕ КАНИКУЛЫ";
-    mainEl.innerText = "Ура, каникулы! 🎉";
-    subEl.innerText = "Никаких уроков — отдыхай и набирайся сил ❄️";
-    ringEl.style.stroke = "#32d74b";
-
-    if (diffMs > 0) {
-      const totalMins = Math.floor(diffMs / 60000);
-      const daysLeft = Math.floor(totalMins / 1440);
-      const hoursLeft = Math.floor((totalMins % 1440) / 60); ringTextEl.innerText = daysLeft > 0 ? daysLeft + "д" : hoursLeft + "ч";
+Используйте код с осторожностью.
+const targetYear = month === 11 ? year + 1 : year;
+const newYear = new Date(targetYear, 0, 1, 0, 0, 0);
+const diffMs = newYear - now;
+badgeEl.innerText = "6В • ЗИМНИЕ КАНИКУЛЫ";
+mainEl.innerText = "Ура, каникулы! 🎉";
+subEl.innerText = "Никаких уроков — отдыхай и набирайся сил ❄️";
+ringEl.style.stroke = "#32d74b";
+if (diffMs > 0) {
+const totalMins = Math.floor(diffMs / 60000);
+const daysLeft = Math.floor(totalMins / 1440);
+const hoursLeft = Math.floor((totalMins % 1440) / 60);
+ringTextEl.innerText = daysLeft > 0 ? daysLeft + "д" : hoursLeft + "ч";
 timerLabelEl.innerText = "До Нового года";
 timerValEl.innerText = daysLeft > 0 ? daysLeft + " дн. " + hoursLeft + " ч" : hoursLeft + " ч " + (totalMins % 60) + " мин";
 ringEl.style.strokeDashoffset = circumference * Math.max(0.05, Math.min(1, daysLeft / 5));
@@ -319,11 +334,11 @@ timerValEl.innerText = "Отдыхаем!";
 ringEl.style.strokeDashoffset = 0;
 }
 listEl.innerHTML =
-'🎉 Каникулы начались!' +
-'🛌 Высыпаться до обеда' +
-'⛄ Гулять и кататься' +
-'🎮 Играть без домашки' +
-'✨ Набираться сил';
+"🎉 Каникулы начались!" +
+"🛌 Высыпаться до обеда" +
+"⛄ Гулять и кататься" +
+"🎮 Играть без домашки" +
+"✨ Набираться сил";
 return;
 }
 const day = now.getDay();
@@ -338,7 +353,7 @@ ringEl.style.stroke = "#32d74b";
 ringEl.style.strokeDashoffset = 0;
 timerLabelEl.innerText = "На завтра";
 timerValEl.innerText = "Понедельник";
-renderList(schedule[1], -1, false);
+renderList(schedule[1], -1);
 return;
 }
 badgeEl.innerText = "6В • " + daysNames[day];
@@ -355,7 +370,7 @@ ringEl.style.stroke = "#ffd60a";
 ringEl.style.strokeDashoffset = circumference * Math.min(1, diff / 60);
 timerLabelEl.innerText = "До 1-го урока";
 timerValEl.innerText = f.full;
-renderList(todayLessons, 0, false);
+renderList(todayLessons, 0);
 return;
 }
 if (curMin >= lastEnd) {
@@ -368,7 +383,7 @@ ringEl.style.stroke = "#32d74b";
 ringEl.style.strokeDashoffset = 0;
 timerLabelEl.innerText = "Статус";
 timerValEl.innerText = "Свободен!";
-renderList(schedule[nextDay], -1, false);
+renderList(schedule[nextDay], -1);
 return;
 }
 for (let i = 0; i < todayLessons.length; i++) {
@@ -387,7 +402,7 @@ ringEl.style.stroke = "#32d74b";
 ringEl.style.strokeDashoffset = circumference * (1 - left / total);
 timerLabelEl.innerText = "До звонка";
 timerValEl.innerText = f.full;
-renderList(todayLessons, i, false);
+renderList(todayLessons, i);
 return;
 }
 if (i + 1 < todayLessons.length) {
@@ -403,11 +418,11 @@ ringEl.style.stroke = "#0a84ff";
 ringEl.style.strokeDashoffset = circumference * (1 - left / total);
 timerLabelEl.innerText = "До урока";
 timerValEl.innerText = f.full;
-renderList(todayLessons, i + 1, false);
+renderList(todayLessons, i + 1);
 return;
 }
 }
 }
 }
 updateWidget();
-setInterval(updateWidget, 15000); 
+setInterval(updateWidget, 15000 
