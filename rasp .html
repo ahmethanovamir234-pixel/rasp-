@@ -5,25 +5,32 @@
 <meta name="viewport" content="width=360, initial-scale=1.0">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
+  html {
+    background: #0b0f19;
+  }
+  body {
     color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     width: 360px;
     height: 175px;
     overflow: hidden;
-    background:
+    background-color: #0b0f19;
+    background-image:
       radial-gradient(circle at 85% 20%, rgba(120, 80, 255, 0.45), transparent 55%),
       radial-gradient(circle at 15% 85%, rgba(0, 180, 255, 0.35), transparent 50%),
       linear-gradient(135deg, #0b0f19 0%, #161b33 50%, #1d1536 100%);
+    background-repeat: no-repeat;
   }
   body.holiday-bg {
-    background:
+    background-color: #0d1f1a;
+    background-image:
       radial-gradient(circle at 80% 15%, rgba(255, 200, 0, 0.35), transparent 50%),
       radial-gradient(circle at 20% 85%, rgba(0, 210, 120, 0.35), transparent 55%),
       linear-gradient(135deg, #0d1f1a 0%, #142b29 50%, #1c1838 100%);
   }
   body.newyear-bg {
-    background:
+    background-color: #1f0c1d;
+    background-image:
       radial-gradient(circle at 85% 15%, rgba(255, 60, 100, 0.45), transparent 55%),
       radial-gradient(circle at 15% 85%, rgba(255, 215, 0, 0.4), transparent 55%),
       linear-gradient(135deg, #1f0c1d 0%, #2b1230 50%, #141936 100%);
@@ -173,7 +180,6 @@ function formatLessonText(l) {
   return l.room ? `${l.name} (${l.room})` : l.name;
 }
 
-// 1 - Пн, 2 - Вт, 3 - Ср, 4 - Чт, 5 - Пт, 6 - Сб
 const schedule = {
   1: [
     { name: "Разговоры о важном", room: "40" },
@@ -222,20 +228,20 @@ const schedule = {
 const daysNames = ["ВОСКРЕСЕНЬЕ", "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА", "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"];
 
 function toMin(t) {
-  const [h, m] = t.split(":").map(Number);
-  return h * 60 + m;
+  const parts = t.split(":");
+  return Number(parts[0]) * 60 + Number(parts[1]);
 }
 
 function formatDiff(mins) {
   const h = Math.floor(mins / 60);
   const m = mins % 60;
-  if (h > 0) return { short: `${h}ч`, full: `${h} ч ${m} мин` };
-  return { short: `${m}м`, full: `${m} мин` };
+  if (h > 0) return { short: h + "ч", full: h + " ч " + m + " мин" };
+  return { short: m + "м", full: m + " мин" };
 }
 
 function updateWidget() {
   const now = new Date();
-  const month = now.getMonth(); // 11 = декабрь, 0 = январь
+  const month = now.getMonth();
   const date = now.getDate();
   const year = now.getFullYear();
 
@@ -251,31 +257,29 @@ function updateWidget() {
 
   document.body.className = "";
 
-  // 1 ЯНВАРЯ С 00:00 — ПОЗДРАВЛЕНИЕ С НОВЫМ ГОДОМ
   if (month === 0 && date === 1) {
     document.body.className = "newyear-bg";
-    badgeEl.innerText = `1 ЯНВАРЯ • ${year} ГОД`;
+    badgeEl.innerText = "1 ЯНВАРЯ • " + year + " ГОД";
     mainEl.innerText = "С Новым годом! 🎄";
     subEl.innerText = "Пусть в новом году всё будет на пятёрки ✨";
     ringTextEl.innerText = "🥳";
     ringEl.style.stroke = "#ffd60a";
     ringEl.style.strokeDashoffset = 0;
     timerLabelEl.innerText = "Праздник";
-    timerValEl.innerText = `С Новым ${year}!`;
-    listEl.innerHTML = `
-      <div class="lesson-item">🎄 Ура, наступил ${year}!</div>
-      <div class="lesson-item">🎁 Желаем крутых побед</div>
-      <div class="lesson-item">❄️ Отличных каникул</div>
-      <div class="lesson-item">✨ Исполнения желаний</div>
-      <div class="lesson-item">🍊 Мандаринов и отдыха</div>
-    `;
+    timerValEl.innerText = "С Новым " + year + "!";
+    listEl.innerHTML =
+      '<div class="lesson-item">🎄 Ура, наступил ' + year + '!</div>' +
+      '<div class="lesson-item">🎁 Желаем крутых побед</div>' +
+      '<div class="lesson-item">❄️ Отличных каникул</div>' +
+      '<div class="lesson-item">✨ Исполнения желаний</div>' +
+      '<div class="lesson-item">🍊 Мандаринов и отдыха</div>';
     return;
   }
 
-  // С 27 ДЕКАБРЯ ПО 10 ЯНВАРЯ — КАНИКУЛЫ
   if ((month === 11 && date >= 27) || (month === 0 && date >= 2 && date <= 10)) {
     document.body.className = "holiday-bg";
-    const newYear = new Date(month === 11 ? year + 1 : year, 0, 1, 0, 0, 0);
+    const targetYear = month === 11 ? year + 1 : year;
+    const newYear = new Date(targetYear, 0, 1, 0, 0, 0);
     const diffMs = newYear - now;
 
     badgeEl.innerText = "6В • ЗИМНИЕ КАНИКУЛЫ";
@@ -287,9 +291,9 @@ function updateWidget() {
       const totalMins = Math.floor(diffMs / 60000);
       const daysLeft = Math.floor(totalMins / 1440);
       const hoursLeft = Math.floor((totalMins % 1440) / 60);
-      ringTextEl.innerText = daysLeft > 0 ? `${daysLeft}д` : `${hoursLeft}ч`;
+      ringTextEl.innerText = daysLeft > 0 ? daysLeft + "д" : hoursLeft + "ч";
       timerLabelEl.innerText = "До Нового года";
-      timerValEl.innerText = daysLeft > 0 ? `${daysLeft} дн. ${hoursLeft} ч` : `${hoursLeft} ч ${totalMins % 60} мин`;
+      timerValEl.innerText = daysLeft > 0 ? daysLeft + " дн. " + hoursLeft + " ч" : hoursLeft + " ч " + (totalMins % 60) + " мин";
       ringEl.style.strokeDashoffset = circumference * Math.max(0.05, Math.min(1, daysLeft / 5));
     } else {
       ringTextEl.innerText = "❄️";
@@ -298,8 +302,6 @@ function updateWidget() {
       ringEl.style.strokeDashoffset = 0;
     }
 
-    listEl.innerHTML = `
-      <div class="lesson-item active">🎉 Каникулы начались!</div>
-      <div class="lesson-item">🛌 Высыпаться до обеда</div>
-      <div class="lesson-item">🎮 Играть и гулять</div>
-      <div class="lesson-item">🎄 Готовиться к празднику</div> 
+    listEl.innerHTML =
+      '<div class="lesson-item active">🎉 Каникулы начались!</div>' +
+      '<div class="lesson-item">🛌 Высыпаться до обеда</div>' + 
